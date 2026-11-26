@@ -10,19 +10,15 @@ An interactive walkthrough of the project: the pipeline, the star schema, daily 
 
 ---
 
-# Effort metric: the SOLAR effort sphere
+# SOLAR Fabric — Pipeline DAG & Code Flow
 
-## ▶ [Open the effort sphere in your browser](https://pnzavitsanos.github.io/solar-fabric/presentation/effort-metric.html)
+## ▶ [Open the interactive DAG in your browser](https://pnzavitsanos.github.io/solar-fabric/presentation/solar-DAG-codeflow.html)
 
-A 3D view of every attribute in the pipeline, from the landing CSVs to the gold star schema, placed by how much work it took to create.
+An interactive visualization of the SOLAR Data Platform's Microsoft Fabric implementation, illustrating the pipeline's directed acyclic graph (DAG), processing stages, data dependencies and the SQL code behind the implementation.
 
-- **d = l + Σ c · m.** l counts the attribute boxes passed from landing. Each verb colour c on the path adds m, the number of arrows of that colour arriving at the attribute.
-- **r = 1/d** is only for the picture: the most effort sits at the centre. Landing (d = 0) is drawn on a big outer sphere.
-- **Validating is the most effort-intensive operation:** `fact_readings.is_valid` sits at the centre with d = 21.
+Explore how the individual components connect and how data moves through the pipeline.
 
-Click a cube to light up every path that creates it. Use ← → to walk through the 72 steps and ↑ ↓ to jump between the 18 sentences.
+## ⬇ [Download it](https://github.com/pnzavitsanos/solar-fabric/raw/main/presentation/solar-DAG-codeflow.html)
 
-## ⬇ [Download it](https://github.com/pnzavitsanos/solar-fabric/raw/main/presentation/effort-metric.html)
-
-[`effort-metric.html`](effort-metric.html) is one self-contained file (about 0.7 MB) with the 3D library built in. Double-click it and it opens in any browser, even offline.
+[`solar-DAG-codeflow.html`](solar-DAG-codeflow.html) is an HTML visualization that can be opened in a web browser.
 
