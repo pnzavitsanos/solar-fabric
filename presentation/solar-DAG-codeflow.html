@@ -134,6 +134,7 @@ pre.long{max-height:460px}
 .blocks{display:flex;flex-direction:column;gap:6px}
 .blocks .jump{font-family:var(--f-body);font-size:13px;padding:8px 10px;display:flex;gap:10px;align-items:baseline}
 .blocks .jump small{font-family:var(--f-mono);color:var(--muted);font-size:11px;margin-left:auto;white-space:nowrap}
+.note a{color:var(--sel)}
 .note{font-size:12.5px;color:var(--muted);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:0;line-height:1.5}
 details.more summary{cursor:pointer;font-size:12.5px;color:var(--sel)}
 @media (max-width:720px){
@@ -264,15 +265,19 @@ details.more summary{cursor:pointer;font-size:12.5px;color:var(--sel)}
    "where": "python/src/ingest.py",
    "lang": "Python",
    "engine": "Your PC \u00b7 Python script",
-   "lead": "Calls the Mendeley public API, lists the files of dataset 4zgsckxpdy version 2 and downloads each one into data/raw/v2, skipping files that are already there with the right size.",
+   "lead": "Calls the Mendeley public API, lists the files of dataset 4zgsckxpdy version 2 and downloads each one into data/raw/v2. A file already on disk with the expected size is skipped. A new download is written to disk only when its byte count matches the size in the listing; a mismatch is reported and the file is not written.",
    "cells": [
     {
      "label": "python/src/ingest.py",
      "lang": "Python",
-     "code": "from pathlib import Path\nimport requests\n\n# ---- parameters----\nDATASET_ID = \"4zgsckxpdy\"\nVERSION = 2\nROOT = Path(__file__).resolve().parents[2]\nTARGET_DIR = ROOT / \"data\" / \"raw\" / f\"v{VERSION}\"\n\nAPI_URL = (f\"https://data.mendeley.com/public-api/datasets/\"\n           f\"{DATASET_ID}/files?folder_id=root&version={VERSION}\")\n\n\ndef main():\n    # 1. Create TARGET_DIR if it doesn't exist\n    #    hint: TARGET_DIR.mkdir(parents=True, exist_ok=True)\n    TARGET_DIR.mkdir(parents=True, exist_ok=True)\n\n    # 2. Call the API and turn the JSON into a Python list\n    #    hint: requests.get(API_URL).json()\n  \n    files = requests.get(API_URL).json()\n    print(len(files))\n\n    for file in files:\n        local_path = TARGET_DIR / file[\"filename\"]\n        if local_path.exists() and local_path.stat().st_size == file[\"size\"]:\n            print(\"skipping\", file[\"filename\"])\n            continue\n        else:\n            download_url = file[\"content_details\"][\"download_url\"]\n            response = requests.get(download_url)\n            response.raise_for_status()\n            with open(local_path, \"wb\") as f:\n                f.write(response.content)\n            print(f\"Downloaded {file['filename']} ({file['size']} bytes)\")   \n    pass\n\n\nif __name__ == \"__main__\":\n    main()"
+     "code": "# Import Path for filesystem paths and requests for HTTP calls.\nfrom pathlib import Path\n\nimport requests\n\n\n# Choose the Mendeley dataset and version.\nDATASET_ID = \"4zgsckxpdy\"\nVERSION = 2\n\n# Go three levels up from the script file, then build the destination path.\nROOT = Path(__file__).resolve().parents[2]\nTARGET_DIR = ROOT / \"data\" / \"raw\" / f\"v{VERSION}\"\n\n# Build the URL that lists the files in this dataset version's root folder.\nAPI_URL = (\n    f\"https://data.mendeley.com/public-api/datasets/\"\n    f\"{DATASET_ID}/files?folder_id=root&version={VERSION}\"\n)\n\n\ndef main():\n    # Create the destination folder and any missing parent folders.\n    TARGET_DIR.mkdir(parents=True, exist_ok=True)\n\n    # Fetch the file listing and parse its JSON into a list of dictionaries.\n    files = requests.get(API_URL).json()\n    print(f\"Found {len(files)} file entries\")\n\n    # Visit each file entry in the order Mendeley returned it.\n    for file in files:\n        filename = file[\"filename\"]\n        expected_size = file[\"size\"]\n        local_path = TARGET_DIR / filename\n\n        # Reuse the local copy if it exists and its byte count matches.\n        if local_path.exists() and local_path.stat().st_size == expected_size:\n            print(f\"Skipping {filename}: already on disk with the expected size\")\n            continue\n\n        # Request the file itself. An HTTP error stops the script.\n        download_url = file[\"content_details\"][\"download_url\"]\n        response = requests.get(download_url)\n        response.raise_for_status()\n\n        # Count the bytes received and compare with the size from the listing.\n        downloaded_bytes = response.content\n        actual_size = len(downloaded_bytes)\n\n        # Report a mismatch to the console and move on without opening the file.\n        if actual_size != expected_size:\n            print(\n                f\"Size mismatch for {filename}: \"\n                f\"expected {expected_size} bytes, got {actual_size}\"\n            )\n            continue\n\n        # Open the destination in binary write mode once the byte count matches.\n        # The with block closes the file automatically.\n        with open(local_path, \"wb\") as f:\n            f.write(downloaded_bytes)\n\n        # Report the number of bytes received and written.\n        print(f\"Downloaded {filename} ({actual_size} bytes)\")\n\n\n# Run main() when this script is executed directly.\nif __name__ == \"__main__\":\n    main()"
     }
    ],
-   "layer": "source"
+   "layer": "source",
+   "link": {
+    "text": "Fixed version: python/src/ingest.py in solar-medallion",
+    "href": "https://github.com/pnzavitsanos/solar-medallion/blob/main/python/src/ingest.py"
+   }
   },
   "raw": {
    "kind": "data",
@@ -1524,6 +1529,7 @@ function select(id,fly){current=id;hideHint();document.getElementById('legend').
   if(n.kind==='code'){pMeta.innerHTML=`<code></code> · ${n.engine.replace(/&/g,'&amp;').replace(/</g,'&lt;')}`;pMeta.firstChild.textContent=n.where;}
   else pMeta.textContent=n.rows;
   pBody.innerHTML='';const p=document.createElement('p');p.className='lead';p.textContent=n.lead;pBody.appendChild(p);
+  if(n.link){const q=document.createElement('p');q.className='note';const a=document.createElement('a');a.href=n.link.href;a.target='_blank';a.rel='noopener';a.textContent=n.link.text;q.appendChild(a);pBody.appendChild(q);}
   const ins=[...new Set((inc[id]||[]).map(x=>x.id))],outs=[...new Set((out[id]||[]).map(x=>x.id))];
   if(ins.length||outs.length){const io=document.createElement('div');io.className='io';
     [['Reads',ins],['Feeds',outs]].forEach(([lab,arr])=>{if(!arr.length)return;const s=document.createElement('span');s.textContent=lab;const c=document.createElement('div');c.className='chips';arr.forEach(a=>c.appendChild(chip(a)));io.appendChild(s);io.appendChild(c);});
